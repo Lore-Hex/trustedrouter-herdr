@@ -1,0 +1,46 @@
+# For the terminal version of Herdr (0.9.x). The Herdr desktop app uses
+# mods/trustedrouter instead.
+id = "trustedrouter.herdr"
+name = "TrustedRouter"
+version = "0.1.0"
+min_herdr_version = "0.9.0"
+description = "Start Claude Code, OpenCode or Codex on TrustedRouter in a new tab, and see what your key has left."
+platforms = ["linux", "macos"]
+
+[[actions]]
+id = "claude"
+title = "Claude Code on TrustedRouter"
+contexts = ["workspace"]
+command = ["sh", "bin/open-tab.sh", "claude"]
+
+[[actions]]
+id = "opencode"
+title = "OpenCode on TrustedRouter"
+contexts = ["workspace"]
+command = ["sh", "bin/open-tab.sh", "opencode"]
+
+[[actions]]
+id = "codex"
+title = "Codex on TrustedRouter"
+contexts = ["workspace"]
+command = ["sh", "bin/open-tab.sh", "codex"]
+
+[[actions]]
+id = "key"
+title = "Add or replace your TrustedRouter key"
+contexts = ["workspace"]
+command = ["sh", "bin/open-tab.sh", "key"]
+
+[[actions]]
+id = "spend"
+title = "TrustedRouter key spend"
+contexts = ["workspace"]
+command = ["sh", "bin/spend.sh", "open"]
+
+[[panes]]
+id = "spend"
+title = "TrustedRouter key spend"
+placement = "popup"
+width = 48
+height = 12
+command = ["sh", "bin/spend.sh"]

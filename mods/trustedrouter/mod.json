@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "TrustedRouter",
+  "overlay": { "width": 340, "height": 294 },
+  "palette": [
+    { "title": "TrustedRouter: start an agent", "command": "mod.open", "args": { "name": "trustedrouter" }, "words": "claude code opencode codex key spend models gateway" }
+  ]
+}
