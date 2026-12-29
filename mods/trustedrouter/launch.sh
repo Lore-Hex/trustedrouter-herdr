@@ -143,6 +143,12 @@ case $agent in
     done
     # Commands that Claude Code runs would inherit the address without the key.
     # A second claude started there would send the user's own Claude login to it.
+    # The hook prevents that, so stop if hooks are off.
+    for file in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" .claude/settings.json .claude/settings.local.json; do
+      if grep -Eq '"disableAllHooks"[[:space:]]*:[[:space:]]*true' "$file" 2>/dev/null; then
+        fail "$file sets disableAllHooks. This launcher needs one hook, so that commands Claude Code runs don't send your Claude login to TrustedRouter."
+      fi
+    done
     hook="echo '$unset' >> \\\"\$CLAUDE_ENV_FILE\\\""
     if [ -n "$model" ]; then set -- --model "$model" "$@"; fi
     exec claude --settings "{\"apiKeyHelper\":\"printenv TRUSTEDROUTER_API_KEY\",\"env\":{$env},\"hooks\":{\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"$hook\"}]}]}}" "$@"

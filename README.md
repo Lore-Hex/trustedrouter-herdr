@@ -89,6 +89,7 @@ Codex takes any catalog ID that supports tools. OpenCode knows the `trustedroute
 | What you see | What to do |
 | --- | --- |
 | "API key daily spend limit exceeded" with money left | A request is refused when its highest possible cost is more than what is left. Raise the limit, or choose Low cost, which has a much lower ceiling. |
+| "sets disableAllHooks" when starting Claude Code | The launcher needs one hook to keep your Claude login away from TrustedRouter. Remove `disableAllHooks` from that settings file, or start Claude Code without this add-on. |
 | Codex warns that model metadata wasn't found | Codex doesn't know the model's name. It still works, with default settings. |
 | Codex can't search the web | The launcher turns off Codex's web search, because the zero retention and verified models don't allow it. With another model you can turn it on: add `-c 'web_search="live"'` after the model in the command above. Searches cost extra and go to a search engine. |
 | The panel says an agent is not installed | Your shell can't find it. Check that it starts in a normal terminal, then restart Herdr. |
