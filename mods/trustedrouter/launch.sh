@@ -76,7 +76,7 @@ status() {
     answer=$(ask_key "$key")
     code=$(printf '%s\n' "$answer" | tail -n 1)
     case $code in '' | *[!0-9]*) code=0 ;; esac
-    if [ "$code" = 200 ]; then body=$(printf '%s\n' "$answer" | sed '$d'); fi
+    if [ "$code" = 200 ]; then body=$(printf '%s\n' "$answer" | sed '$d'); body=${body:-null}; fi
   elif [ -n "$key" ]; then
     code=401
   fi
@@ -128,17 +128,24 @@ case $agent in
     for arg; do
       case $arg in --settings | --settings=*) fail "--settings is used by this launcher. Put yours in Claude Code's settings file." ;; esac
     done
-    unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_CUSTOM_HEADERS
-    export ANTHROPIC_BASE_URL="$api"
-    off=
-    for name in ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_CUSTOM_HEADERS \
-      CLAUDE_CODE_USE_BEDROCK CLAUDE_CODE_USE_VERTEX CLAUDE_CODE_USE_FOUNDRY \
-      CLAUDE_CODE_USE_MANTLE CLAUDE_CODE_USE_ANTHROPIC_AWS \
-      CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD CLAUDE_CODE_USE_GATEWAY; do
-      off="$off,\"$name\":\"\""
+    names="ANTHROPIC_BASE_URL ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_CUSTOM_HEADERS
+      CLAUDE_CODE_USE_BEDROCK CLAUDE_CODE_USE_VERTEX CLAUDE_CODE_USE_FOUNDRY
+      CLAUDE_CODE_USE_MANTLE CLAUDE_CODE_USE_ANTHROPIC_AWS
+      CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD CLAUDE_CODE_USE_GATEWAY"
+    env="" unset="unset"
+    for name in $names; do
+      unset "$name"
+      unset="$unset $name"
+      case $name in
+        ANTHROPIC_BASE_URL) env="\"$name\":\"$api\"" ;;
+        *) env="$env,\"$name\":\"\"" ;;
+      esac
     done
+    # Commands that Claude Code runs would inherit the address without the key.
+    # A second claude started there would send the user's own Claude login to it.
+    hook="echo '$unset' >> \\\"\$CLAUDE_ENV_FILE\\\""
     if [ -n "$model" ]; then set -- --model "$model" "$@"; fi
-    exec claude --settings "{\"apiKeyHelper\":\"printenv TRUSTEDROUTER_API_KEY\",\"env\":{\"ANTHROPIC_BASE_URL\":\"$api\"$off}}" "$@"
+    exec claude --settings "{\"apiKeyHelper\":\"printenv TRUSTEDROUTER_API_KEY\",\"env\":{$env},\"hooks\":{\"SessionStart\":[{\"hooks\":[{\"type\":\"command\",\"command\":\"$hook\"}]}]}}" "$@"
     ;;
   opencode)
     # OpenCode lists TrustedRouter already and reads TRUSTEDROUTER_API_KEY.

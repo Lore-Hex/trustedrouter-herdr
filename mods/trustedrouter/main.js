@@ -86,7 +86,7 @@ export default class TrustedRouter extends View {
       const line = limitLine(s.key.data);
       return { ...line, spent: `${dollars(s.key.data.usage_daily ?? 0)} spent today` };
     }
-    if (s.code === -1) return { text: "Couldn't run launch.sh. It needs sh and curl.", bad: true };
+    if (s.code === -1) return { text: "Couldn't check your key. That needs sh and curl.", bad: true };
     if (s.source === "none") return { text: "No saved key on this computer", ask: "Add key" };
     if (s.code === 401 || s.code === 403) {
       return { text: "TrustedRouter refused this key", bad: true, ask: s.source === "file" ? "Replace key" : null };

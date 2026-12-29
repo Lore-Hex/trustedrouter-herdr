@@ -80,7 +80,8 @@ Codex takes any catalog ID that supports tools. OpenCode knows the `trustedroute
 - The key is read from `TRUSTEDROUTER_API_KEY`, or from `~/.config/trustedrouter/api-key`, which only your user can read.
 - The launcher sends it to `api.trustedrouter.com` to check its limits, and passes it to the agent through the environment. It never appears in a command line.
 - The panel gets what that check returns, such as the key's name, spend and limits, never the key.
-- If your Claude Code settings name another gateway or key, the launcher overrides them for the agent it starts, so neither key reaches the other service. Settings managed by your company still win: if they set `ANTHROPIC_BASE_URL`, don't start Claude Code from here.
+- If your Claude Code settings name another gateway or key, the launcher overrides them for the agent it starts, so neither key reaches the other service. A `claude` that this agent starts from its shell uses your own settings and login, not TrustedRouter.
+- Two cases it can't cover. Settings managed by your company still win, so if they set `ANTHROPIC_BASE_URL`, don't start Claude Code from here. And if one of your own Claude Code hooks or MCP servers starts `claude`, that copy may send your Claude login to TrustedRouter.
 - To delete the saved key, run `sh ~/.config/herdr-app/mods/trustedrouter/launch.sh forget`. To turn the key off everywhere, use the [console](https://trustedrouter.com/console/api-keys).
 
 ## If something goes wrong

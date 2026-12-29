@@ -30,7 +30,7 @@ A 340 by 294 px panel on the theme's `popover` color, 13px text, top to bottom:
 - `mods/trustedrouter/launch.sh`: a POSIX shell script that does the work.
   - `status` prints one line of JSON: where the key came from, the HTTP code of `GET https://api.trustedrouter.com/v1/key`, and the key's limits.
   - `key` asks for a key and saves it to `~/.config/trustedrouter/api-key`, mode 600. `TRUSTEDROUTER_API_KEY` wins over the file.
-  - `claude` passes `--settings` with `ANTHROPIC_BASE_URL`, an `apiKeyHelper` that reads the key from the environment, and empty values for other keys and cloud providers.
+  - `claude` passes `--settings` with `ANTHROPIC_BASE_URL`, an `apiKeyHelper` that reads the key from the environment, empty values for other keys and cloud providers, and a `SessionStart` hook that removes all of these from the agent's shell commands.
   - `opencode` sets `TRUSTEDROUTER_API_KEY`. OpenCode 1 gets `--model`. OpenCode 2 gets `--standalone` and the model in `OPENCODE_CONFIG_CONTENT`.
   - `codex` passes a `trustedrouter` provider with `-c`, plus `--no-daemon`.
 - `mods/trustedrouter/mark.svg`, and Herdr's own agent icons.
@@ -39,6 +39,7 @@ A 340 by 294 px panel on the theme's `popover` color, 13px text, top to bottom:
 ## Watch out
 
 - In Claude Code a settings file beats the environment. With environment variables alone, a user whose settings name another gateway would send it their TrustedRouter key. Keep `--settings`.
+- Commands that Claude Code runs inherit the address but not the key helper, so a second `claude` would send the user's Claude login to TrustedRouter. Keep the hook that unsets them.
 - Ask Herdr which agents are installed. On a Mac, `exec` has a shorter `PATH` than the shell that agents start in.
 - The mod never reads the key. Keep it that way: only the script does, and it hands the key to `curl` on stdin so it is not in the process list.
 - If you rename the folder, change `FOLDER` in `main.js`, the name in `mod.json`'s palette entry, and the path in the `hc` templates.
