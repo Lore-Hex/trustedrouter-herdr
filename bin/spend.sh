@@ -2,27 +2,30 @@
 # Terminal version of Herdr: shows today's spend and what the key has left.
 # The action opens this same script in a popup, which waits for Enter.
 set -eu
+export LC_ALL=C
 
 if [ "${1:-}" = open ]; then
   exec "${HERDR_BIN_PATH:-herdr}" plugin pane open --plugin trustedrouter.herdr --entrypoint spend
 fi
 
 root=${HERDR_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}
-status=$(sh "$root/mods/trustedrouter/launch.sh" status)
+status=$(sh "$root/mods/trustedrouter/launch.sh" status || true)
 
-# One number from the flat key object, or nothing.
-number() { printf '%s' "$status" | sed -n "s/.*\"$1\": *\([0-9][0-9.]*\).*/\1/p"; }
+# One amount from the flat key object, in whole microdollars, or nothing.
+amount() { printf '%s' "$status" | sed -n "s/.*\"$1_microdollars\": *\([0-9][0-9]*\).*/\1/p"; }
+dollars() { cents=$((($1 + 5000) / 10000)); printf '$%d.%02d' $((cents / 100)) $((cents % 100)); }
 
 case $status in
   *'"code":200'*)
-    body=$(printf 'Spent today: $%.2f.' "$(number usage_daily)")
+    spent=$(amount usage_daily)
+    body="Spent today: $(dollars "${spent:-0}")."
     for limit in "limit_daily today" "limit_weekly this week" "limit_monthly this month" "limit on this key"; do
       name=${limit%% *}
-      total=$(number "$name")
-      left=$(number "${name}_remaining")
+      total=$(amount "$name")
+      left=$(amount "${name}_remaining")
       if [ -n "$total" ] && [ -n "$left" ]; then
         body="$body
-$(printf '$%.2f of $%.2f left %s.' "$left" "$total" "${limit#* }")"
+$(dollars "$left") of $(dollars "$total") left ${limit#* }."
       fi
     done
     ;;

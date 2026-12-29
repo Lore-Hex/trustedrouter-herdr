@@ -18,19 +18,19 @@ A 340 by 294 px panel on the theme's `popover` color, 13px text, top to bottom:
 
 - Pressing 1, 2 or 3, or clicking a row, closes the panel and starts that agent in a new tab of the active space, in the space's folder.
 - Clicking a model choice applies to OpenCode and Codex and is remembered. Claude Code uses Claude models only.
-- With no key, the line reads "No key on this computer yet" with an Add key button, which opens a tab that asks for the key with typing hidden, checks it and saves it.
+- With no key, the line reads "No saved key on this computer" with an Add key button, which opens a tab that asks for the key with typing hidden, checks it and saves it.
 - A refused key is shown in `blocked`, with Replace key if it is the saved one. If TrustedRouter can't be reached, the line says so and the agents still start.
-- In a space on another machine the agent rows are dimmed, and a line asks you to switch to a space on this computer.
+- In a space on another machine the agent rows are dimmed, the key button is hidden, and a line asks you to switch to a space on this computer.
 - Agent status (working, blocked, done, idle) is not drawn here. Herdr shows it as for any other agent.
 
 ## Built from
 
-- `mods/trustedrouter/main.js`: one `View`. It calls `exec`, `run("tab.new")`, `spaces`, `props`, `closeOverlay`, `theme`, `appHome` and `localStorage`.
+- `mods/trustedrouter/main.js`: one `View`. It calls `exec`, `knownAgents`, `run("tab.new")`, `spaces`, `props`, `closeOverlay`, `theme`, `appHome` and `localStorage`.
 - `mods/trustedrouter/mod.json`: place `none`, an overlay size, and one palette entry that runs `mod.open`.
 - `mods/trustedrouter/launch.sh`: a POSIX shell script that does the work.
-  - `status` prints one line of JSON: where the key came from, the HTTP code of `GET https://api.trustedrouter.com/v1/key`, which agents are on the `PATH`, and the key's limits.
+  - `status` prints one line of JSON: where the key came from, the HTTP code of `GET https://api.trustedrouter.com/v1/key`, and the key's limits.
   - `key` asks for a key and saves it to `~/.config/trustedrouter/api-key`, mode 600. `TRUSTEDROUTER_API_KEY` wins over the file.
-  - `claude` sets `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`, and unsets `ANTHROPIC_API_KEY`.
+  - `claude` passes `--settings` with `ANTHROPIC_BASE_URL`, an `apiKeyHelper` that reads the key from the environment, and empty values for other keys and cloud providers.
   - `opencode` sets `TRUSTEDROUTER_API_KEY`. OpenCode 1 gets `--model`. OpenCode 2 gets `--standalone` and the model in `OPENCODE_CONFIG_CONTENT`.
   - `codex` passes a `trustedrouter` provider with `-c`, plus `--no-daemon`.
 - `mods/trustedrouter/mark.svg`, and Herdr's own agent icons.
@@ -38,6 +38,8 @@ A 340 by 294 px panel on the theme's `popover` color, 13px text, top to bottom:
 
 ## Watch out
 
+- In Claude Code a settings file beats the environment. With environment variables alone, a user whose settings name another gateway would send it their TrustedRouter key. Keep `--settings`.
+- Ask Herdr which agents are installed. On a Mac, `exec` has a shorter `PATH` than the shell that agents start in.
 - The mod never reads the key. Keep it that way: only the script does, and it hands the key to `curl` on stdin so it is not in the process list.
 - If you rename the folder, change `FOLDER` in `main.js`, the name in `mod.json`'s palette entry, and the path in the `hc` templates.
 - OpenCode 2 has no `--model` for its main screen. Its shared server doesn't see this shell's key, which is why it runs with `--standalone`.

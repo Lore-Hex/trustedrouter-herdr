@@ -1,6 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { appHome, closeOverlay, exec, props, run, spaces, theme } from "herdr";
+import { appHome, closeOverlay, exec, knownAgents, props, run, spaces, theme } from "herdr";
 
 const FOLDER = "mods/trustedrouter";
 const KEYS_PAGE = "trustedrouter.com/console/api-keys";
@@ -40,7 +40,8 @@ export function limitLine(key) {
 
 export default class TrustedRouter extends View {
   init(_props, cx) {
-    this.state = null; // null while the check runs
+    this.state = null; // null while the key check runs
+    this.installed = null; // agent ids, null while Herdr looks
     const saved = localStorage.getItem("model");
     this.model = MODELS.some((m) => m.id === saved) ? saved : MODELS[0].id;
     this.handle = cx.focus_handle();
@@ -51,7 +52,17 @@ export default class TrustedRouter extends View {
         const result = await exec("sh", [launcher(), "status"], { timeout: 20000 });
         this.state = JSON.parse(result.stdout);
       } catch {
-        this.state = { source: "none", code: -1, agents: {}, key: null };
+        this.state = { source: "none", code: -1, key: null };
+      }
+      cx.notify();
+    });
+    cx.spawn(async (cx) => {
+      // Herdr asks the shell that agents start in. On a Mac this mod's own PATH
+      // is shorter, so the launcher could miss them.
+      try {
+        this.installed = (await knownAgents()).filter((a) => a.installed).map((a) => a.run[0]);
+      } catch {
+        this.installed = AGENTS.map((a) => a.id); // the launcher says so if one is missing
       }
       cx.notify();
     });
@@ -76,7 +87,7 @@ export default class TrustedRouter extends View {
       return { ...line, spent: `${dollars(s.key.data.usage_daily ?? 0)} spent today` };
     }
     if (s.code === -1) return { text: "Couldn't run launch.sh. It needs sh and curl.", bad: true };
-    if (s.source === "none") return { text: "No key on this computer yet", ask: "Add key" };
+    if (s.source === "none") return { text: "No saved key on this computer", ask: "Add key" };
     if (s.code === 401 || s.code === 403) {
       return { text: "TrustedRouter refused this key", bad: true, ask: s.source === "file" ? "Replace key" : null };
     }
@@ -88,7 +99,7 @@ export default class TrustedRouter extends View {
     const key = this.keyState();
     const metered = typeof key.left === "number";
     const remote = spaces().find((s) => s.active)?.machine ?? null;
-    const installed = AGENTS.filter((a) => this.state?.agents?.[a.id]);
+    const installed = AGENTS.filter((a) => this.installed?.includes(a.id));
 
     const row = (agent) => {
       const number = installed.indexOf(agent) + 1;
@@ -99,7 +110,7 @@ export default class TrustedRouter extends View {
         .when(ready, (el) => el.hover((s) => s.bg(t.selected)).on_click(() => this.start(agent)))
         .child(agent.tint ? svg(agent.icon).size(15).text_color(ink) : image(agent.icon).size(15))
         .child(div().flex_1().child(agent.name))
-        .child(div().text_size(11.5).text_color(t.dim).child(!this.state ? "" : number > 0 ? about : "not installed"))
+        .child(div().text_size(11.5).text_color(t.dim).child(!this.installed ? "" : number > 0 ? about : "not installed"))
         .child(div().w(10).text_size(11).text_color(t.dim).child(ready ? String(number) : ""));
     };
 
@@ -130,7 +141,7 @@ export default class TrustedRouter extends View {
       .child(v_flex().px(9).gap(7)
         .child(h_flex().h(22).items_center().gap(8)
           .child(div().flex_1().text_size(12).text_color(key.bad ? t.blocked : t.muted).child(key.text))
-          .when(Boolean(key.ask), (el) => el.child(
+          .when(Boolean(key.ask) && !remote, (el) => el.child(
             h_flex().id("add-key").h(22).px(9).rounded(6).items_center().text_size(12)
               .bg(t.solid).text_color(t.solid_foreground)
               .on_click(() => this.open(["key"], "TrustedRouter key")).child(key.ask))))

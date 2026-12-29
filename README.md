@@ -24,6 +24,7 @@ Or copy it yourself:
 
 ```sh
 git clone https://github.com/Lore-Hex/trustedrouter-herdr
+mkdir -p ~/.config/herdr-app/mods
 cp -R trustedrouter-herdr/mods/trustedrouter ~/.config/herdr-app/mods/
 ```
 
@@ -78,8 +79,9 @@ Codex takes any catalog ID that supports tools. OpenCode knows the `trustedroute
 
 - The key is read from `TRUSTEDROUTER_API_KEY`, or from `~/.config/trustedrouter/api-key`, which only your user can read.
 - The launcher sends it to `api.trustedrouter.com` to check its limits, and passes it to the agent through the environment. It never appears in a command line.
-- The panel sees the key's name, spend and limits, never the key.
-- To delete the saved key, run `launch.sh forget`. To turn the key off everywhere, use the [console](https://trustedrouter.com/console/api-keys).
+- The panel gets what that check returns, such as the key's name, spend and limits, never the key.
+- If your Claude Code settings name another gateway or key, the launcher overrides them for the agent it starts, so neither key reaches the other service. Settings managed by your company still win: if they set `ANTHROPIC_BASE_URL`, don't start Claude Code from here.
+- To delete the saved key, run `sh ~/.config/herdr-app/mods/trustedrouter/launch.sh forget`. To turn the key off everywhere, use the [console](https://trustedrouter.com/console/api-keys).
 
 ## If something goes wrong
 
@@ -88,7 +90,8 @@ Codex takes any catalog ID that supports tools. OpenCode knows the `trustedroute
 | "API key daily spend limit exceeded" with money left | A request is refused when its highest possible cost is more than what is left. Raise the limit, or choose Low cost, which has a much lower ceiling. |
 | Codex warns that model metadata wasn't found | Codex doesn't know the model's name. It still works, with default settings. |
 | Codex can't search the web | The launcher turns off Codex's web search, because the zero retention and verified models don't allow it. With another model you can turn it on: add `-c 'web_search="live"'` after the model in the command above. Searches cost extra and go to a search engine. |
-| The panel says an agent is not installed | Herdr can't find it on your `PATH`. Restart Herdr after installing it. |
+| The panel says an agent is not installed | Your shell can't find it. Check that it starts in a normal terminal, then restart Herdr. |
+| "No saved key", but `TRUSTEDROUTER_API_KEY` is set | An app opened from the Dock doesn't read your shell's settings. Agents still use the variable, or save the key with **Add key** to see its spend. |
 
 The panel shows what your key can still spend, not your account balance. That is in the [console](https://trustedrouter.com/console).
 
