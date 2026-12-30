@@ -64,7 +64,7 @@ There is one for each agent: `tr-claude`, `tr-codex` and `tr-opencode`. `tr-open
 
 | Agent | Models |
 | --- | --- |
-| Claude Code | Claude models only. Pick one with `/model` as usual. |
+| Claude Code | Claude models by default. Pick one with `/model` as usual. |
 | OpenCode, Codex | **Zero retention** (`trustedrouter/zdr`, the default), **Verified** (`trustedrouter/e2e`) or **Low cost** (`trustedrouter/cheap`), chosen in the panel. |
 
 For another [model in the catalog](https://trustedrouter.com/models), run the launcher in any Herdr terminal:
@@ -73,7 +73,7 @@ For another [model in the catalog](https://trustedrouter.com/models), run the la
 sh ~/.config/herdr-app/mods/trustedrouter/launch.sh codex --model deepseek/deepseek-v4.1-flash
 ```
 
-Codex takes any catalog ID that supports tools. OpenCode knows the `trustedrouter/` models above; [this page](https://trustedrouter.com/docs/opencode) shows how to add the rest.
+Codex and Claude Code take any catalog ID that supports tools. Claude Code warns when it doesn't recognize the model, and guesses its context window. OpenCode knows the `trustedrouter/` models above; [this page](https://trustedrouter.com/docs/opencode) shows how to add the rest.
 
 ## What it does with your key
 
