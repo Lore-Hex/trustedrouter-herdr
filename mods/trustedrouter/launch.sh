@@ -121,10 +121,11 @@ export TRUSTEDROUTER_API_KEY="$key"
 
 case $agent in
   claude)
-    # Claude models only on this path. A settings file beats the environment in
-    # Claude Code, so one that names another gateway or key would send this key
-    # there, or that key here. --settings beats the file. The helper keeps the
-    # key out of the command line.
+    # Claude Code picks a Claude model unless --model names another.
+    #
+    # A settings file beats the environment in Claude Code, so one that names
+    # another gateway or key would send this key there, or that key here.
+    # --settings beats the file. The helper keeps the key out of the command line.
     for arg; do
       case $arg in --settings | --settings=*) fail "--settings is used by this launcher. Put yours in Claude Code's settings file." ;; esac
     done

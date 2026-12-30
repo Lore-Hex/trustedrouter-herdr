@@ -64,7 +64,7 @@ There is one for each agent: `tr-claude`, `tr-codex` and `tr-opencode`. `tr-open
 
 | Agent | Models |
 | --- | --- |
-| Claude Code | Claude models only. Pick one with `/model` as usual. |
+| Claude Code | Claude models by default. Pick one with `/model` as usual. |
 | OpenCode, Codex | **Zero retention** (`trustedrouter/zdr`, the default), **Verified** (`trustedrouter/e2e`) or **Low cost** (`trustedrouter/cheap`), chosen in the panel. |
 
 For another [model in the catalog](https://trustedrouter.com/models), run the launcher in any Herdr terminal:
@@ -73,7 +73,7 @@ For another [model in the catalog](https://trustedrouter.com/models), run the la
 sh ~/.config/herdr-app/mods/trustedrouter/launch.sh codex --model deepseek/deepseek-v4.1-flash
 ```
 
-Codex takes any catalog ID that supports tools. OpenCode knows the `trustedrouter/` models above; [this page](https://trustedrouter.com/docs/opencode) shows how to add the rest.
+Codex and Claude Code take any catalog ID that supports tools. Claude Code warns when it doesn't recognize the model, and guesses its context window. OpenCode knows the `trustedrouter/` models above; [this page](https://trustedrouter.com/docs/opencode) shows how to add the rest.
 
 ## What it does with your key
 
@@ -89,7 +89,7 @@ Codex takes any catalog ID that supports tools. OpenCode knows the `trustedroute
 | What you see | What to do |
 | --- | --- |
 | "API key daily spend limit exceeded" with money left | A request is refused when its highest possible cost is more than what is left. Raise the limit, or choose Low cost, which has a much lower ceiling. |
-| "sets disableAllHooks" when starting Claude Code | The launcher needs one hook to keep your Claude login away from TrustedRouter. Remove `disableAllHooks` from that settings file, or start Claude Code without this add-on. |
+| "sets disableAllHooks" when starting Claude Code | The launcher needs one hook to keep your Claude login away from TrustedRouter. Removing `disableAllHooks` from that settings file fixes this, but it also turns your other Claude Code hooks back on. If you don't want that, start Claude Code without this add-on. |
 | Codex warns that model metadata wasn't found | Codex doesn't know the model's name. It still works, with default settings. |
 | Codex can't search the web | The launcher turns off Codex's web search, because the zero retention and verified models don't allow it. With another model you can turn it on: add `-c 'web_search="live"'` after the model in the command above. Searches cost extra and go to a search engine. |
 | The panel says an agent is not installed | Your shell can't find it. Check that it starts in a normal terminal, then restart Herdr. |

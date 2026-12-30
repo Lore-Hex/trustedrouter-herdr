@@ -17,7 +17,7 @@ A 340 by 294 px panel on the theme's `popover` color, 13px text, top to bottom:
 ## How it behaves
 
 - Pressing 1, 2 or 3, or clicking a row, closes the panel and starts that agent in a new tab of the active space, in the space's folder.
-- Clicking a model choice applies to OpenCode and Codex and is remembered. Claude Code uses Claude models only.
+- Clicking a model choice applies to OpenCode and Codex and is remembered. Claude Code starts on Claude models.
 - With no key, the line reads "No saved key on this computer" with an Add key button, which opens a tab that asks for the key with typing hidden, checks it and saves it.
 - A refused key is shown in `blocked`, with Replace key if it is the saved one. If TrustedRouter can't be reached, the line says so and the agents still start.
 - In a space on another machine the agent rows are dimmed, the key button is hidden, and a line asks you to switch to a space on this computer.
